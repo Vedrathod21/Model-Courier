@@ -17,22 +17,31 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-          cache: "npm"
 
       - name: Install dependencies
-        run: npm ci || npm install
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund
+          fi
 
       - name: TypeScript typecheck
         run: npm run lint
 
-      - name: Verify server.ts syntax (Node 22 native TS)
-        run: node --check server.ts
+      - name: Verify server.ts & api/index.ts syntax
+        env:
+          VERCEL: "1"
+          COURIER_STORAGE: memory
+        run: |
+          node --version
+          npx tsx --eval "import('./api/index.ts').then(() => console.log('api/index.ts OK'))"
 
       - name: Run automated protocol & security test suite
         env:
           COURIER_STORAGE: memory
         run: |
-          node -e "import('./src/lib/protocolTests.ts').then(m => { const r = m.runProtocolTests(); console.log(JSON.stringify({ total: r.total, passed: r.passed, failed: r.failed, durationMs: r.durationMs }, null, 2)); if (r.failed > 0) { console.error(r.results.filter(x => !x.passed)); process.exit(1); } })"
+          npx tsx --eval "import('./src/lib/protocolTests.ts').then(m => { const r = m.runProtocolTests(); console.log(JSON.stringify({ total: r.total, passed: r.passed, failed: r.failed, durationMs: r.durationMs }, null, 2)); if (r.failed > 0) { console.error(r.results.filter(x => !x.passed)); process.exit(1); } })"
 
       - name: Build production frontend
         run: npm run build
