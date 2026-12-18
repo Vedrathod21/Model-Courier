@@ -1,110 +1,146 @@
-# CLOUD DYNASTY · MODEL COURIER
+# 🚀 Cloud Dynasty · Model Courier
 
-**Beyond Boundaries, Beyond Time.**  
-*Built on Vision, United by Purpose, Defined by Infinity.*
+> **Beyond Boundaries, Beyond Time.**  
+> *Built on Vision, United by Purpose, Defined by Infinity.*
 
-## Model-over-SMS — Offline AI Weights Distribution
+---
 
-Distribute compressed AI model weights (LoRA adapters, tiny diffusion checkpoints, latent dictionaries) via SMS or offline mesh networks so communities without reliable internet can still run AI on ordinary phones.
+## 📌 What is this project?
 
-### Why it exists
-- Billions of people have SMS but no affordable broadband.
-- Existing offline AI apps ship models inside the APK or require a one-time download.
-- No production system today ships model weights themselves over SMS / store-and-forward mesh.
+**Cloud Dynasty · Model Courier** is an offline-first AI model weights distribution platform that compresses, secures, splits, transmits, verifies, and reassembles AI checkpoints across **≤160-character SMS packets** and modular low-bandwidth/mesh transports. It helps developers, researchers, and offline communities deliver small AI models, quantized checkpoints, and LoRA-style delta updates even where broadband internet is unavailable.
 
-### What this repository demonstrates
-A complete, tested, end-to-end proof-of-concept:
+## 🎯 Problem Statement
 
-1. Create a small image-generation model (TinyImageGen).
-2. Compress + encode the weights.
-3. Split into SMS-sized packets (≤ 160 characters) with sequence numbers and CRC-32.
-4. Simulate transmission (including optional packet loss).
-5. Reassemble on the receiving side.
-6. Verify cryptographic integrity (SHA-256).
-7. Load the recovered model and run inference.
+Many users and developers face challenges such as:
 
-> Real 10 MB models would require thousands of SMS messages and fountain codes + ARQ for practicality. This POC proves the protocol, integrity guarantees and inference path.
+- **Zero or unreliable internet access** in remote and last-mile communities where basic SMS or local mesh links still work.
+- **Heavy AI model downloads** that normally require APKs, app stores, or high-speed broadband.
+- **Severe packet loss and corruption** over constrained text/radio channels without reliable return paths.
+- **Security and integrity risks** when transferring executable or untrusted model files across untrusted relays.
+- **Lack of practical tooling** to test quantization, magnitude pruning, error correction, cryptographic signing, and store-and-forward delivery in one unified workflow.
 
-## Brand Identity (Cloud Dynasty Architecture)
+## ✨ Features
 
-| Token              | Value                          |
-|--------------------|--------------------------------|
-| Primary Black      | `#030509`                      |
-| Midnight Navy      | `#080F1D`                      |
-| Cloud Silver       | `#D9E0E8`                      |
-| Dynasty Gold       | `#C8A96B`                      |
-| Cosmic Blue        | `#315D91`                      |
-| Nebula Violet      | `#6550A0`                      |
-| Heading Font       | Cormorant Garamond             |
-| Body Font          | Manrope                        |
+- **Model-over-SMS Protocols**:
+  - **Protocol v1 (`CD|`)**: Sequential `<=160`-char SMS packets with `zlib-9` compression, Base64 framing, and CRC-32 checks.
+  - **LT Fountain Mode (`CF|`)**: Real rateless peeling decoder recovering dropped packets with zero return-channel ARQ.
+  - **Protocol v2 (`CD2|`)**: Authenticated frames with sequence validation, duplicate detection, out-of-order reassembly, **Selective ACK (SACK)**, replay rejection, and checkpoint export/resume.
+- **Advanced Error Correction**: Systematic **Reed-Solomon GF(2⁸)** Cauchy erasure coding (`rsEncode` / `rsDecode`) plus XOR parity fallback.
+- **AI Model Optimization & Registry**: Extensible adapters for `TinyImageGen` FP32 (`CDMC`), symmetric per-tensor **Int8 quantization (`CDQ8`)**, scale-preserving **XOR Delta / LoRA patches (`CDLT`)**, global magnitude pruning (30% / 50%), and screened artifact uploads (4 MB cap).
+- **Security & Trust Architecture**: Standard built-in cryptography (**Ed25519** manifest signing, **X25519 + HKDF-SHA256 + AES-256-GCM** E2E encryption, constant-time **HMAC-SHA256** verification), 16 MiB decompression-bomb guard, executable-header blocking, and audit logs.
+- **Multi-Transport & Hardware Bridge SDK**: Unified 10-transport matrix (honestly marked `active`, `simulated`, `requires_hardware`, or `experimental`) plus signed `cdmc-bridge-dispatch/v1` webhook envelopes for external SMS/LoRa/BLE/Satellite gateways.
+- **Durable Persistence & Deployment Ready**: Atomic file-backed JSON state + binary artifact store, persistent `0600` Ed25519/X25519 keystore, optional Bearer token auth guard, rate limiting, SSE live updates, OpenAPI 3.1 spec, `Dockerfile`, `docker-compose.yml`, and GitHub Actions CI.
+- **Cloud Dynasty Design System**: Celestial Sovereignty palette, 5-font typography stack, transparent Midnight Glass header, original emblem, interactive **Dynasty Brand** view, Light Realm contrast band, and reduced-motion accessibility.
+- **Verified Automated Suite**: **35/35** real unit and integration tests covering protocols, FEC, cryptography, optimization, storage, keystore, bridges, and auth.
 
-Tagline: **CLOUD DYNASTY — BEYOND BOUNDARIES. BEYOND TIME.**
+## 🛠️ Tech Stack
 
-## Quick Start
+- **Runtime & Backend**: Node.js 22 (native TypeScript), Express 5, built-in `node:crypto`, `node:zlib`, `node:stream`
+- **Frontend**: React 19, Vite 6, Tailwind CSS v4, Lucide Icons
+- **Language**: TypeScript 5 (`strict` type-checking via `tsc --noEmit`)
+- **Typography**: Cormorant Garamond, Instrument Serif, Manrope, Space Grotesk, IBM Plex Mono
+- **API & Streaming**: REST (`/api/*`, `/api/v2/*`), Server-Sent Events (`/api/v2/events`), OpenAPI 3.1 (`/api/v2/openapi.json`)
+- **Deployment & CI**: Docker (multi-stage non-root Node 22 Alpine), Docker Compose, GitHub Actions
 
-```bash
-# Create a tiny model
-python src/courier_cli.py create -o my_model.pt
+## 📥 Installation
 
-# Chunk it into SMS messages
-python src/courier_cli.py chunk -i my_model.pt -o sms_out
-
-# Reassemble
-python src/courier_cli.py reassemble --sms-dir sms_out/sms_chunks -o recovered.pt --original my_model.pt
-
-# Full end-to-end demo (recommended)
-python src/courier_cli.py demo --work-dir demo_run
-```
-
-## Running Tests
+Prerequisites: **Node.js 22+** and **npm 10+**.
 
 ```bash
-python -m pytest tests/ -v
+git clone https://github.com/Vedrathod21/Model-Courier.git
+cd Model-Courier
+npm install
+cp .env.example .env
 ```
 
-All 10 tests must pass (chunk round-trip, CRC validation, missing-chunk detection, model load + inference, end-to-end transfer).
+Optional Docker setup:
 
-## Protocol Summary
-
-```
-SMS format:
-CD|<seq:05d>/<total:05d>|<CRC32:08X>|<base64-payload>
-
-Example:
-CD|00001/07555|A1B2C3D4|eJztwTEBAAAAwqD1T20...
+```bash
+docker compose up -d --build
 ```
 
-- Compression: zlib (level 9)
-- Encoding: standard Base64 (SMS-safe)
-- Integrity: per-chunk CRC-32 + full-file SHA-256
-- Future: LT / Raptor fountain codes + selective ARQ for lossy links
+For full configuration options, see [INSTALLATION.md](./INSTALLATION.md) and [DEPLOYMENT.md](./DEPLOYMENT.md).
 
-## Project Layout
+## 🚀 How to Use
 
-```
-cloud_dynasty_model_courier/
-├── src/
-│   ├── protocol.py      # Core chunk / reassemble / CRC logic
-│   ├── tiny_model.py    # Demo TinyImageGen model
-│   └── courier_cli.py   # CLI entry point
-├── tests/
-│   └── test_protocol.py
-├── demo_run/            # Generated by `demo` command
-├── README.md
-└── requirements.txt
+Start the development server:
+
+```bash
+npm run dev
 ```
 
-## Limitations & Next Steps
+Open `http://localhost:3000`, then explore:
 
-- Sequential protocol cannot recover lost packets → production needs fountain codes.
-- 840 KB model still produces ~7 500 SMS; real deployments will target LoRA / adapters of a few hundred KB or use multi-channel (SMS + Bluetooth + Wi-Fi Direct mesh).
-- Carrier rate limits and cost make pure-SMS impractical for large models; the protocol is designed to work over any store-and-forward text/mesh transport.
+1. **Slow-Speed SMS & 10MB**: Run real packet-by-packet SMS/Fountain/Delta transfers with simulated loss, receiver inference, and the 10 MiB checkpoint benchmark.
+2. **Registry & Optimizer**: Manage `TinyImageGen` FP32, Int8, and LoRA-Delta artifacts and compare the 10-transport matrix.
+3. **Security & Recovery**: Sign with Ed25519, encrypt with X25519 + AES-256-GCM, test replay/tamper rejection, and inspect SACK/checkpoint resume.
+4. **Optimize, RS & Devices**: Benchmark magnitude pruning, test Reed-Solomon GF(2⁸) erasure recovery, upload safe artifacts, inspect streaming framing, manage peers/bridges, and download JSON backups.
+5. **Dynasty Brand**: Explore the Seven Pillars, Celestial Sovereignty palette, copyable CSS design tokens, Light Realm showcase, and manifesto.
+6. **Tests (35)**: Run the full automated verification suite from the UI or CLI:
 
-## License
+```bash
+npm run lint
+node --check server.ts
+COURIER_STORAGE=memory node -e "import('./src/lib/protocolTests.ts').then(m => { const r = m.runProtocolTests(); console.log(r.passed + '/' + r.total + ' passed'); if (r.failed > 0) process.exit(1); })"
+```
 
-Prototype code released for research and offline-community empowerment under the Cloud Dynasty vision.
+## 🏗️ Project Architecture
+
+The project follows a modular architecture:
+
+- **Input Layer**: React 19 UI tabs, REST/JSON API endpoints (`/api/*`, `/api/v2/*`), screened file uploads (4 MB cap), environment configuration (`.env`), and optional Bearer token guard (`httpHardening.ts`).
+- **Processing Layer**: Model serialization & quantization (`tinyModel.ts`), magnitude pruning & benchmarking (`optimization.ts`), bounded-memory deflate framing (`streaming.ts`), and safety screening + cryptography (`security.ts`, `keystore.ts`).
+- **Logic Layer**: Protocol v1 sequential framing (`protocol.ts`), LT Fountain peeling codec (`fountain.ts`), Protocol v2 SACK/replay/checkpoint engine (`protocolV2.ts`), systematic Reed-Solomon GF(2⁸) (`reedSolomon.ts`), smart transport optimizer (`transports.ts`), peer trust/relay manager (`devices.ts`), and hardware bridge SDK (`hardwareBridge.ts`).
+- **Output Layer**: `<=160`-char SMS frames (`CD|`, `CF|`, `CD2|`), recovered `TinyImageGen` PNG inference, Ed25519-signed bridge envelopes, atomic JSON/artifact persistence (`storage.ts`), CSV/JSON analytics & audit exports, live SSE stream, and OpenAPI 3.1 schema.
+
+## 💡 Why use this project?
+
+- Proves and tests **last-mile offline AI distribution** with working math (not slides or mock demos).
+- **Zero native ML/Python dependencies** — runs cleanly anywhere Node.js 22 runs.
+- Built with **honest engineering boundaries**: physical radios (Bluetooth, BLE, Wi-Fi Direct, LoRa, Satellite) and carrier SMS gateways are clearly tagged as `requires_hardware`, `simulated`, or `experimental` until bridged.
+- Ready to evolve into field deployments via clean pluggable interfaces (`StorageDriver`, `KeystoreProvider`, `TransportBridge`).
+
+## ❓ Frequently Asked Questions (FAQ)
+
+**What is this project?**  
+Cloud Dynasty · Model Courier is an offline-first AI model distribution platform that compresses, secures, fragments, and verifies model weights for SMS-sized (`<=160`-char) and mesh transport links.
+
+**Is this project free?**  
+Yes. Prototype source code is openly shared for research, education, and offline-community empowerment.
+
+**How can I install it?**  
+Clone the repo, run `npm install`, copy `.env.example` to `.env`, and run `npm run dev` (or use `docker compose up -d --build`).
+
+**Can developers contribute?**  
+Yes! Check [CONTRIBUTING.md](./CONTRIBUTING.md) and open a Pull Request or Issue.
+
+**Is it suitable for beginners?**  
+Yes. Every protocol step can be inspected visually in the browser while clean modular TypeScript files make the underlying math easy to learn.
+
+See [FAQ.md](./FAQ.md) for more answers.
+
+## 🤝 Contributing
+
+Contributions are welcome! Read [CONTRIBUTING.md](./CONTRIBUTING.md) for branch workflow, code conventions, and testing expectations.
+
+## 🐛 Issues and Feedback
+
+Found a bug or have a feature idea? Submit a report using [.github/ISSUE_TEMPLATE/bug_report.md](./.github/ISSUE_TEMPLATE/bug_report.md) on GitHub Issues.
+
+## 🏷️ GitHub Profile & Repository Keywords
+
+`offline-ai` · `model-courier` · `model-over-sms` · `edge-ai` · `lora` · `fountain-codes` · `reed-solomon` · `quantization` · `delta-compression` · `mesh-networking` · `store-and-forward` · `end-to-end-encryption` · `ed25519` · `aes-256-gcm` · `typescript` · `nodejs` · `react` · `cloud-dynasty`
+
+## 📄 License
+
+Released for research, learning, and offline-community empowerment under the **Cloud Dynasty** vision. Review repository terms before commercial redistribution.
+
+## ⭐ Support
+
+If this project helps you learn or build offline-first AI systems, please **star the repository**, share feedback, or explore more about the creator in [AUTHOR/ABOUT.md](./AUTHOR/ABOUT.md).
 
 ---
 
 **CLOUD DYNASTY**  
+*Beyond Boundaries. Beyond Time.*  
 *The Future Has No Ceiling.*

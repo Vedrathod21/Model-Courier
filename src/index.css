@@ -1,0 +1,228 @@
+@import "tailwindcss";
+
+:root {
+  /* Core */
+  --cd-black: #030509;
+  --cd-midnight: #080F1D;
+  --cd-surface: #101827;
+
+  /* Typography */
+  --cd-ivory: #F4F3EF;
+  --cd-muted: #929CAB;
+  --cd-silver: #D9E0E8;
+
+  /* Accents */
+  --cd-platinum: #AAB7C8;
+  --cd-gold: #C8A96B;
+  --cd-blue: #315D91;
+  --cd-violet: #6550A0;
+
+  /* Borders */
+  --cd-border: #252F3D;
+
+  /* Fonts */
+  --cd-heading: "Cormorant Garamond", Georgia, serif;
+  --cd-display: "Instrument Serif", Georgia, serif;
+  --cd-body: "Manrope", system-ui, -apple-system, sans-serif;
+  --cd-nav: "Space Grotesk", "Manrope", sans-serif;
+  --cd-label: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Layout */
+  --cd-radius: 14px;
+  --cd-section-space: 120px;
+  --cd-container: 1440px;
+
+  /* Effects */
+  --cd-transition: 400ms cubic-bezier(0.16, 1, 0.3, 1);
+  --cd-shadow: 0 20px 60px #00000055;
+}
+
+@theme {
+  --color-dynasty-black: #030509;
+  --color-dynasty-navy: #080F1D;
+  --color-dynasty-surface: #101827;
+  --color-dynasty-ivory: #F4F3EF;
+  --color-dynasty-muted: #929CAB;
+  --color-dynasty-silver: #D9E0E8;
+  --color-dynasty-platinum: #AAB7C8;
+  --color-dynasty-gold: #C8A96B;
+  --color-dynasty-blue: #315D91;
+  --color-dynasty-violet: #6550A0;
+  --color-dynasty-border: #252F3D;
+
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-editorial: "Instrument Serif", Georgia, serif;
+  --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-nav: "Space Grotesk", "Manrope", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--cd-black);
+  }
+
+  body {
+    background-color: var(--cd-black);
+    color: var(--cd-silver);
+    font-family: var(--cd-body);
+    letter-spacing: 0.01em;
+    font-feature-settings: "kern" 1, "liga" 1;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--cd-heading);
+    text-wrap: balance;
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--cd-label);
+    font-variant-numeric: tabular-nums;
+  }
+
+  *:focus-visible {
+    outline: 1px solid var(--cd-gold);
+    outline-offset: 2px;
+  }
+}
+
+/* Signature Surfaces */
+.cd-glass-header {
+  background: linear-gradient(180deg, rgba(8, 15, 29, 0.86) 0%, rgba(3, 5, 9, 0.72) 100%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid rgba(170, 183, 200, 0.14);
+}
+
+.cd-glass-card {
+  background: linear-gradient(180deg, rgba(16, 24, 39, 0.78) 0%, rgba(8, 15, 29, 0.86) 100%);
+  border: 1px solid rgba(170, 183, 200, 0.15);
+  border-radius: var(--cd-radius);
+  box-shadow: var(--cd-shadow);
+  transition: border-color 220ms cubic-bezier(0.16, 1, 0.3, 1), transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cd-glass-card:hover {
+  border-color: rgba(200, 169, 107, 0.35);
+}
+
+/* Metallic Gradient Outline Button with Light Sweep */
+.cd-btn-metallic {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(200, 169, 107, 0.55);
+  background: linear-gradient(135deg, rgba(200, 169, 107, 0.12) 0%, rgba(8, 15, 29, 0.65) 100%);
+  color: var(--cd-ivory);
+  transition: border-color 200ms ease, color 200ms ease, transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cd-btn-metallic::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(244, 243, 239, 0.18) 50%,
+    transparent 80%
+  );
+  transform: translateX(-110%);
+  transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.cd-btn-metallic:hover {
+  border-color: var(--cd-gold);
+  color: #ffffff;
+}
+
+.cd-btn-metallic:hover::before {
+  transform: translateX(110%);
+}
+
+/* Thin Platinum Navigation Underline */
+.cd-nav-link {
+  position: relative;
+  font-family: var(--cd-nav);
+  transition: color 180ms ease;
+}
+
+.cd-nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--cd-platinum), var(--cd-gold), transparent);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cd-nav-link:hover::after,
+.cd-nav-link[data-active="true"]::after {
+  transform: scaleX(1);
+}
+
+/* Signature Motion Language (Compositor-Only) */
+@keyframes cdFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cdCosmicDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(0, -14px, 0) scale(1.03);
+    opacity: 0.92;
+  }
+}
+
+.cd-fade-in {
+  animation: cdFadeIn 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.cd-cosmic-backdrop {
+  animation: cdCosmicDrift 20s ease-in-out infinite;
+}
+
+.cd-emblem-ring {
+  transform-origin: center;
+  transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.group:hover .cd-emblem-ring {
+  transform: rotate(45deg);
+}
+
+/* Crisp scaling for 32x32 and 64x64 generated neural images */
+.pixelated {
+  image-rendering: pixelated;
+}
+
+/* Accessibility: Honor Reduced Motion Strictly */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .cd-fade-in,
+  .cd-cosmic-backdrop {
+    animation: none !important;
+  }
+  .cd-btn-metallic::before,
+  .cd-nav-link::after,
+  .cd-emblem-ring {
+    transition: none !important;
+  }
+}

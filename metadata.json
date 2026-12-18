@@ -1,0 +1,5 @@
+{
+  "name": "Cloud Dynasty · Model Courier",
+  "description": "Offline AI model weights distribution over SMS-sized packets with zlib compression, Base64 encoding, CRC-32 per-chunk validation, SHA-256 integrity checks, and TinyImageGen inference.",
+  "requestFramePermissions": []
+}

@@ -1,0 +1,22 @@
+services:
+  model-courier:
+    build: .
+    container_name: cloud-dynasty-model-courier
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      COURIER_STORAGE: file
+      COURIER_DATA_DIR: /app/data
+      COURIER_RATE_LIMIT_MAX: ${COURIER_RATE_LIMIT_MAX:-180}
+      COURIER_TRUST_PROXY: ${COURIER_TRUST_PROXY:-0}
+      COURIER_ACCESS_LOG: ${COURIER_ACCESS_LOG:-1}
+      # Set a strong random token before exposing to a shared network:
+      # COURIER_API_TOKEN: ${COURIER_API_TOKEN}
+    volumes:
+      - courier_data:/app/data
+
+volumes:
+  courier_data:
